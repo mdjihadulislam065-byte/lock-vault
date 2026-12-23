@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lock Vault — পাসওয়ার্ড ও লক ভল্ট</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-2: #192237;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f6fc;
+      --muted: #9aa7bd;
+      --accent: #3b82f6;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Splash */
+    #splashScreen {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .logo-box {
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 18px 40px rgba(37, 99, 235, 0.45);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* PIN Screen */
+    #pinScreen {
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      max-width: 400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .pin-title {
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pin-sub {
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: transparent;
+      transition: 0.15s;
+    }
+
+    .pin-dot.filled {
+      background: var(--accent);
+    }
+
+    .pin-error {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .key {
+      height: 60px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .key:active {
+      background: var(--accent);
+    }
+
+    /* App Screen */
+    .container {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+
+    .topbar h1 {
+      font-size: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn.danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 14px 0 8px;
+      color: #cbd5e1;
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .small-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash -->
+  <div id="splashScreen" class="screen active" onclick="goToPin()">
+    <div class="logo-box">L</div>
+    <h2>Lock Vault</h2>
+    <p class="pin-sub">ট্যাপ করে দ্রুত প্রবেশ করুন...</p>
+  </div>
+
+  <!-- PIN Setup / Confirm / Unlock -->
+  <div id="pinScreen" class="screen">
+    <div class="pin-title" id="pinTitle">নতুন ৪-ডিজিট পিন সেট করুন</div>
+    <div class="pin-sub" id="pinSub">আপনার পছন্দমতো ৪টি সংখ্যা দিন</div>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="keypad" id="keypad"></div>
+    <button class="btn" id="resetPinBtn" style="display:none" onclick="resetFlow()">পিন রিসেট করুন</button>
+  </div>
+
+  <!-- Main App -->
+  <div id="appScreen" class="screen">
+    <div class="container">
+      <div class="topbar">
+        <h1>Lock Vault</h1>
+        <div class="actions">
+          <button class="btn" onclick="changePinMode()">পিন বদলান</button>
+          <button class="btn" onclick="lockApp()">লক করুন</button>
+          <button class="btn danger" onclick="clearAllData()">সব ক্লিয়ার</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="all" onclick="switchTab('all')">অল</button>
+        <button class="tab" data-tab="gmail" onclick="switchTab('gmail')">জিমেইল পাসওয়ার্ড</button>
+        <button class="tab" data-tab="locks" onclick="switchTab('locks')">দরকারি লক</button>
+      </div>
+
+      <div id="contentArea"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "lock_vault_data_v1";
+    const PIN_KEY = "lock_vault_pin_v1";
+
+    const defaultState = {
+      gmails: Array.from({ length: 10 }, (_, i) => ({
+        email: "",
+        password: "",
+        label: `জিমেইল #${i + 1}`
+      })),
+      locks: Array.from({ length: 10 }, (_, i) => ({
+        name: i === 0 ? "ফোন লক" : i === 1 ? "অ্যাপ লক" : `দরকারি লক #${i + 1}`,
+        code: ""
+      }))
+    };
+
+    let state = loadState();
+    let currentTab = "all";
+    let pinMode = "setup"; // setup | confirm | unlock | change_old | change_new | change_confirm
+    let tempPin = "";
+    let enteredPin = "";
+    let splashTimer = setTimeout(goToPin, 1000);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          gmails: Array.isArray(parsed.gmails) && parsed.gmails.length === 10 ? parsed.gmails : structuredClone(defaultState.gmails),
+          locks: Array.isArray(parsed.locks) && parsed.locks.length === 10 ? parsed.locks : structuredClone(defaultState.locks)
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function goToPin() {
+      clearTimeout(splashTimer);
+      enteredPin = "";
+      tempPin = "";
+      const savedPin = localStorage.getItem(PIN_KEY);
+      pinMode = savedPin ? "unlock" : "setup";
+      updatePinUI();
+      buildKeypad();
+      showScreen("pinScreen");
+    }
+
+    function updatePinUI() {
+      const title = document.getElementById("pinTitle");
+      const sub = document.getElementById("pinSub");
+      const resetBtn = document.getElementById("resetPinBtn");
+      resetBtn.style.display = "none";
+
+      if (pinMode === "setup") {
+        title.textContent = "নতুন ৪-ডিজিট পিন সেট করুন";
+        sub.textContent = "প্রথমবার ঢোকার জন্য নিজের পছন্দমতো ৪টি সংখ্যা দিন";
+      } else if (pinMode === "confirm") {
+        title.textContent = "পিন পুনরায় দিন";
+        sub.textContent = "আগের পিনটি আবার লিখে নিশ্চিত করুন";
+        resetBtn.style.display = "inline-block";
+      } else if (pinMode === "unlock") {
+        title.textContent = "লক খুলুন";
+        sub.textContent = "আপনার সেট করা ৪-ডিজিট পিন দিন";
+      } else if (pinMode === "change_old") {
+        title.textContent = "বর্তমান পিন দিন";
+        sub.textContent = "পিন বদলাতে আগের পিন লিখুন";
+      } else if (pinMode === "change_new") {
+        title.textContent = "নতুন পিন দিন";
+        sub.textContent = "নতুন ৪-ডিজিট পিন লিখুন";
+      } else if (pinMode === "change_confirm") {
+        title.textContent = "নতুন পিন পুনরায় দিন";
+        sub.textContent = "নতুন পিনটি আবার লিখে নিশ্চিত করুন";
+      }
+
+      const dots = document.getElementById("pinDots");
+      dots.innerHTML = "";
+      for (let i = 0; i < 4; i++) {
+        const d = document.createElement("div");
+        d.className = "pin-dot" + (i < enteredPin.length ? " filled" : "");
+        dots.appendChild(d);
+      }
+    }
+
+    function buildKeypad() {
+      const kp = document.getElementById("keypad");
+      kp.innerHTML = "";
+      const keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫"];
+      keys.forEach(k => {
+        const btn = document.createElement("button");
+        btn.className = "key";
+        btn.textContent = k;
+        btn.onclick = () => handleKey(k);
+        kp.appendChild(btn);
+      });
+    }
+
+    function handleKey(k) {
+      const err = document.getElementById("pinError");
+      err.textContent = "";
+
+      if (k === "C") {
+        enteredPin = "";
+        updatePinUI();
+        return;
+      }
+      if (k === "⌫") {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinUI();
+        return;
+      }
+      if (enteredPin.length >= 4) return;
+
+      enteredPin += k;
+      updatePinUI();
+
+      if (enteredPin.length === 4) {
+        setTimeout(verifyPinStep, 120);
+      }
+    }
+
+    function verifyPinStep() {
+      const err = document.getElementById("pinError");
+      const savedPin = localStorage.getItem(PIN_KEY);
+
+      if (pinMode === "setup") {
+        tempPin = enteredPin;
+        enteredPin = "";
+        pinMode = "confirm";
+        updatePinUI();
+      } else if (pinMode === "confirm") {
+        if (enteredPin === tempPin) {
+          localStorage.setItem(PIN_KEY, enteredPin);
+          enteredPin = "";
+          tempPin = "";
+          showToast("পিন সেট হয়েছে!");
+          openApp();
+        } else {
+          err.textContent = "পিন মেলেনি! আবার নতুন পিন সেট করুন।";
+          enteredPin = "";
+          tempPin = "";
+          pinMode = "setup";
+          updatePinUI();
+        }
+      } else if (pinMode === "unlock") {
+        if (enteredPin === savedPin) {
+          enteredPin = "";
+          openApp();
+        } else {
+          err.textContent = "ভুল পিন! আবার চেষ্টা করুন।";
+          enteredPin = "";
+          updatePinUI();
+        }
+      } else if (pinMode === "change_old") {
+        if (enteredPin === savedPin) {
+          enteredPin = "";
+          pinMode = "change_new";
+          updatePinUI();
+        } else {
+          err.textContent = "বর্তমান পিন ভুল।";
+          enteredPin = "";
+          updatePinUI();
+        }
+      } else if (pinMode === "change_new") {
+        tempPin = enteredPin;
+        enteredPin = "";
+        pinMode = "change_confirm";
+        updatePinUI();
+      } else if (pinMode === "change_confirm") {
+        if (enteredPin === tempPin) {
+          localStorage.setItem(PIN_KEY, enteredPin);
+          enteredPin = "";
+          tempPin = "";
+          showToast("নতুন পিন সেভ হয়েছে!");
+          openApp();
+        } else {
+          err.textContent = "নতুন পিন মেলেনি! আবার চেষ্টা করুন।";
+          enteredPin = "";
+          tempPin = "";
+          pinMode = "change_new";
+          updatePinUI();
+        }
+      }
+    }
+
+    function resetFlow() {
+      enteredPin = "";
+      tempPin = "";
+      pinMode = "setup";
+      document.getElementById("pinError").textContent = "";
+      updatePinUI();
+    }
+
+    function openApp() {
+      renderContent();
+      showScreen("appScreen");
+    }
+
+    function lockApp() {
+      enteredPin = "";
+      pinMode = "unlock";
+      document.getElementById("pinError").textContent = "";
+      updatePinUI();
+      showScreen("pinScreen");
+    }
+
+    function changePinMode() {
+      enteredPin = "";
+      tempPin = "";
+      pinMode = localStorage.getItem(PIN_KEY) ? "change_old" : "setup";
+      document.getElementById("pinError").textContent = "";
+      updatePinUI();
+      showScreen("pinScreen");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === tab);
+      });
+      renderContent();
+    }
+
+    function copyText(val) {
+      if (!val) return showToast("কপি করার মতো কিছু নেই");
+      navigator.clipboard?.writeText(val).catch(() => {});
+      showToast("কপি হয়েছে!");
+    }
+
+    function renderGmailSection() {
+      const wrap = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "section-title";
+      title.textContent = "জিমেইল ও পাসওয়ার্ড (১০টি)";
+      wrap.appendChild(title);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      state.gmails.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const r1 = document.createElement("div");
+        r1.className = "row";
+        const emailInput = document.createElement("input");
+        emailInput.type = "email";
+        emailInput.placeholder = `জিমেইল #${idx + 1} (example@gmail.com)`;
+        emailInput.value = item.email;
+        emailInput.oninput = e => { state.gmails[idx].email = e.target.value; saveState(); };
+        const copyEmail = document.createElement("button");
+        copyEmail.className = "small-btn";
+        copyEmail.textContent = "কপি";
+        copyEmail.onclick = () => copyText(state.gmails[idx].email);
+        r1.append(emailInput, copyEmail);
+
+        const r2 = document.createElement("div");
+        r2.className = "row";
+        const passInput = document.createElement("input");
+        passInput.type = "password";
+        passInput.placeholder = "জিমেইল পাসওয়ার্ড";
+        passInput.value = item.password;
+        passInput.oninput = e => { state.gmails[idx].password = e.target.value; saveState(); };
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "small-btn";
+        toggleBtn.textContent = "দেখুন";
+        toggleBtn.onclick = () => {
+          const isPass = passInput.type === "password";
+          passInput.type = isPass ? "text" : "password";
+          toggleBtn.textContent = isPass ? "লুকান" : "দেখুন";
+        };
+        const copyPass = document.createElement("button");
+        copyPass.className = "small-btn";
+        copyPass.textContent = "কপি";
+        copyPass.onclick = () => copyText(state.gmails[idx].password);
+        r2.append(passInput, toggleBtn, copyPass);
+
+        card.append(r1, r2);
+        grid.appendChild(card);
+      });
+
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
+    function renderLocksSection() {
+      const wrap = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "section-title";
+      title.textContent = "দরকারি লক / পিন (১০টি)";
+      wrap.appendChild(title);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      state.locks.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const r1 = document.createElement("div");
+        r1.className = "row";
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.placeholder = "লকের নাম (যেমন: ফোন লক, অ্যাপ লক)";
+        nameInput.value = item.name;
+        nameInput.oninput = e => { state.locks[idx].name = e.target.value; saveState(); };
+        r1.appendChild(nameInput);
+
+        const r2 = document.createElement("div");
+        r2.className = "row";
+        const codeInput = document.createElement("input");
+        codeInput.type = "password";
+        codeInput.placeholder = "পিন বা পাসকোড লিখুন";
+        codeInput.value = item.code;
+        codeInput.oninput = e => { state.locks[idx].code = e.target.value; saveState(); };
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "small-btn";
+        toggleBtn.textContent = "দেখুন";
+        toggleBtn.onclick = () => {
+          const isPass = codeInput.type === "password";
+          codeInput.type = isPass ? "text" : "password";
+          toggleBtn.textContent = isPass ? "লুকান" : "দেখুন";
+        };
+        const copyCode = document.createElement("button");
+        copyCode.className = "small-btn";
+        copyCode.textContent = "কপি";
+        copyCode.onclick = () => copyText(state.locks[idx].code);
+        r2.append(codeInput, toggleBtn, copyCode);
+
+        card.append(r1, r2);
+        grid.appendChild(card);
+      });
+
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
+    function renderContent() {
+      const area = document.getElementById("contentArea");
+      area.innerHTML = "";
+      if (currentTab === "all") {
+        area.append(renderGmailSection(), renderLocksSection());
+      } else if (currentTab === "gmail") {
+        area.append(renderGmailSection());
+      } else {
+        area.append(renderLocksSection());
+      }
+    }
+
+    function clearAllData() {
+      if (!confirm("সব জিমেইল ও লকের তথ্য মুছে ফেলতে চান?")) return;
+      state = structuredClone(defaultState);
+      saveState();
+      renderContent();
+      showToast("সব তথ্য ক্লিয়ার করা হয়েছে");
+    }
+  </script>
+</body>
+</html>
